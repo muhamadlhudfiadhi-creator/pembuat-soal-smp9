@@ -1,31 +1,21 @@
-name: Build Windows EXE
+name: Build EXE
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build-windows:
+  build:
     runs-on: windows-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Build EXE with PyInstaller
-        run: pyinstaller --onefile --windowed --name "PembuatSoalSMP9" --add-data "index.html;." --collect-all matplotlib --collect-all docx --collect-all pythonnet --collect-all clr_loader --hidden-import clr --hidden-import webview --hidden-import webview.platforms.edgechromium --hidden-import webview.platforms.winforms --hidden-import matplotlib.backends.backend_agg app.py
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - run: pip install -r requirements.txt pythonnet
+      - run: pyinstaller --onefile --windowed --name PembuatSoalSMP9 --add-data "index.html;." --collect-all matplotlib --collect-all docx --collect-all webview --collect-all pythonnet --collect-all clr_loader --hidden-import matplotlib.backends.backend_agg app.py
+      - uses: actions/upload-artifact@v4
         with:
           name: PembuatSoalSMP9-windows
           path: dist/PembuatSoalSMP9.exe
