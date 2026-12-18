@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuat Soal Matematika SMP Kelas 9</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f0f4ff; margin: 0; padding: 18px; color: #1a1a1a;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 22px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 16px;
+  }
+  h1 { margin: 0 0 2px; font-size: 21px; }
+  .sub { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .checks label { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+  .btn {
+    background: #4f46e5; color: #fff; border: none; padding: 12px 26px;
+    border-radius: 9px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { background: #4338ca; }
+  .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-sec { background: #e2e8f0; color: #334155; font-size: 13px; padding: 8px 16px; }
+  .btn-sec:hover { background: #cbd5e1; }
+  .status {
+    margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+    font-size: 13px; display: none;
+  }
+  .status.show { display: block; }
+  .status.info { background: #eef2ff; color: #3730a3; }
+  .status.ok { background: #ecfdf5; color: #065f46; }
+  .status.err { background: #fef2f2; color: #991b1b; }
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .bar .spacer { flex: 1; }
+  .pill { background: #eef2ff; color: #3730a3; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .soal {
+    border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 12px;
+    background: #fafbff;
+  }
+  .soal .no { font-weight: 700; color: #4f46e5; margin-right: 6px; }
+  .soal .tipe { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .soal img { max-width: 320px; display: block; margin: 10px auto; border-radius: 6px; }
+  .opsi { margin: 6px 0 0 22px; font-size: 14px; }
+  .kunci { margin-top: 10px; padding: 8px 12px; background: #f0fdf4; border-left: 3px solid #16a34a; border-radius: 4px; font-size: 13px; }
+  .kunci .label { font-weight: 700; color: #166534; }
+  .err-img { color: #b91c1c; font-size: 12px; font-style: italic; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <h1>📐 Pembuat Soal Matematika — SMP Kelas 9</h1>
+    <p class="sub">AI DeepSeek membuat soal + pembahasan dan memutuskan sendiri soal mana yang perlu gambar. Ekspor langsung ke Word.</p>
+
+    <div class="bar">
+      <span id="loginStatus" class="pill">Memeriksa login…</span>
+      <span class="spacer"></span>
+      <button class="btn-sec" id="loginBtn" onclick="doLogin()">Login dengan Puter</button>
+    </div>
+
+    <label for="topik">Topik / Bab</label>
+    <textarea id="topik" placeholder="Contoh: Bangun ruang sisi lengkung (tabung, kerucut, bola) — luas permukaan dan volume"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="jumlah">Jumlah soal</label>
+        <input id="jumlah" type="number" value="5" min="1" max="20">
+      </div>
+      <div>
+        <label for="level">Tingkat kesulitan</label>
+        <select id="level">
+          <option value="mudah">Mudah</option>
+          <option value="sedang" selected>Sedang</option>
+          <option value="sulit">Sulit (HOTS)</option>
+        </select>
+      </div>
+      <div>
+        <label for="model">Model AI</label>
+        <select id="model">
+          <option value="deepseek/deepseek-v4.1-flash" selected>DeepSeek V4.1 Flash (cepat)</option>
+          <option value="deepseek/deepseek-v4-pro">DeepSeek V4 Pro (lebih pintar)</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Tipe soal (boleh pilih lebih dari satu)</label>
+    <div class="checks">
+      <label><input type="checkbox" value="pg" checked> Pilihan Ganda</label>
+      <label><input type="checkbox" value="esai" checked> Esai</label>
+      <label><input type="checkbox" value="bs"> Benar / Salah</label>
+    </div>
+
+    <button class="btn" id="genBtn" onclick="generate()" style="margin-top:18px;">✨ Generate Soal</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="card hide" id="resultCard">
+    <div class="bar">
+      <h2 id="judulHasil" style="margin:0;font-size:18px;">Hasil</h2>
+      <span class="spacer"></span>
+      <button class="btn-sec" onclick="exportDocx()">💾 Ekspor ke Word</button>
+    </div>
+    <div id="daftarSoal"></div>
+  </div>
+
+</div>
+
+<script>
+const state = { judul: '', meta: {}, soal: [] };
+
+function $(id) { return document.getElementById(id); }
+
+function setStatus(msg, cls = 'info') {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = 'status show ' + cls;
+}
+
+async function checkLogin() {
+  try {
+    if (typeof puter === 'undefined') {
+      $('loginStatus').textContent = 'Puter belum termuat';
+      return;
+    }
+    const signed = await puter.auth.isSignedIn();
+    if (signed) {
+      const user = await puter.auth.getUser();
+      $('loginStatus').textContent = '✅ Login: ' + (user.username || user.email || 'Puter');
+      $('loginBtn').classList.add('hide');
+    } else {
+      $('loginStatus').textContent = '⚠️ Belum login';
+    }
+  } catch (e) {
+    $('loginStatus').textContent = '⚠️ Belum login';
+  }
+}
+
+async function doLogin() {
+  try {
+    await puter.auth.signIn();
+    await checkLogin();
+  } catch (e) {
+    setStatus('Login gagal: ' + e.message, 'err');
+  }
+}
+
+function pilihanTipe() {
+  const vals = [...document.querySelectorAll('.checks input:checked')].map(c => c.value);
+  if (vals.length === 0) return 'pg';
+  if (vals.length === 3) return 'campuran';
+  return vals.join(', ');
+}
+
+function buildPrompt() {
+  const topik = $('topik').value.trim();
+  const jumlah = $('jumlah').value;
+  const level = $('level').value;
+  const tipe = pilihanTipe();
+
+  return `Kamu adalah guru matematika SMP kelas 9 yang berpengalaman. Buatkan ${jumlah} soal matematika untuk siswa SMP kelas 9.
+
+SPESIFIKASI:
+- Topik/Bab: ${topik}
+- Tipe soal: ${tipe}
+- Tingkat kesulitan: ${level}
+
+ATURAN WAJIB:
+1. Output HANYA JSON valid. Tanpa markdown, tanpa backtick, tanpa penjelasan di luar JSON.
+2. Struktur:
+{
+  "judul": "string",
+  "soal": [
+    {
+      "nomor": 1,
+      "tipe": "pg" | "esai" | "bs",
+      "pertanyaan": "string",
+      "opsi": {"A":"...","B":"...","C":"...","D":"..."} atau null,
+      "jawaban": "string",
+      "pembahasan": "string",
+      "gambar": null atau objek spesifikasi gambar
+    }
+  ]
+}
+3. "pg": isi opsi A-D, jawaban huruf A/B/C/D.
+4. "bs": opsi null, jawaban "Benar" atau "Salah".
+5. "esai": opsi null, jawaban berupa kunci singkat.
+6. Pembahasan harus langkah demi langkah, jelas untuk guru.
+7. ATURAN GAMBAR (PENTING):
+   - KAMU yang memutuskan soal mana yang perlu gambar. Tidak ada instruksi tambahan dari pengguna soal ini.
+   - Berikan gambar HANYA jika soal benar-benar membutuhkan visual agar bisa dipahami atau dikerjakan: geometri (segitiga, lingkaran, sudut), bangun ruang (tabung, kerucut, bola), grafik (linear, kuadrat), koordinat Kartesius, transformasi geometri, atau diagram yang memang perlu dilihat.
+   - Jika soal cukup dipahami tanpa gambar (aljabar murni, aritmetika, persamaan, bilangan berpangkat, statistika berupa angka, peluang berupa teks), biarkan "gambar": null. JANGAN memaksakan gambar.
+   - Jika memberi gambar, gunakan salah satu spesifikasi berikut:
+     * {"tipe":"segitiga","parameter":{"titik":{"A":[0,0],"B":[4,0],"C":[0,3]},"label_sisi":{"AB":"4 cm","BC":"5 cm","AC":"3 cm"}}}
+     * {"tipe":"lingkaran","parameter":{"r":7,"sudut":90,"label":"O"}}
+     * {"tipe":"koordinat","parameter":{"titik":{"A":[1,2],"B":[4,6]},"garis":[["A","B"]]}}
+     * {"tipe":"grafik_linear","parameter":{"m":2,"c":3}}
+     * {"tipe":"grafik_kuadrat","parameter":{"a":1,"b":0,"c":-4}}
+     * {"tipe":"bangun_ruang","parameter":{"jenis":"tabung","r":7,"t":10}}
+       (jenis bangun_ruang: tabung, kerucut, bola)
+8. Sesuaikan dengan kurikulum SMP kelas 9: bilangan berpangkat & akar, persamaan & fungsi kuadrat, transformasi geometri, kesebangunan & kongruensi, bangun ruang sisi lengkung, statistika, peluang.
+9. Bahasa Indonesia yang baik dan benar.`;
+}
+
+function parseAIJson(text) {
+  let t = text.trim();
+  t = t.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+  const start = t.indexOf('{');
+  const end = t.lastIndexOf('}');
+  if (start >= 0 && end > start) t = t.slice(start, end + 1);
+  return JSON.parse(t);
+}
+
+function normalisasiSoal(soal) {
+  return soal.map((q, i) => {
+    if (Array.isArray(q.opsi)) {
+      q.opsi = { A: q.opsi[0], B: q.opsi[1], C: q.opsi[2], D: q.opsi[3] };
+    }
+    if (!q.nomor) q.nomor = i + 1;
+    return q;
+  });
+}
+
+async function renderGambar(soal) {
+  if (typeof window.pywebview === 'undefined') return;
+  for (const q of soal) {
+    if (q.gambar && q.gambar.tipe) {
+      try {
+        const res = await window.pywebview.api.render_diagram(q.gambar);
+        if (res.ok) {
+          q.gambar_image = res.image;
+          q.gambar_path = res.path;
+        } else {
+          q.gambar_error = res.error;
+        }
+      } catch (e) {
+        q.gambar_error = e.message;
+      }
+    }
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function tampilkanSoal() {
+  const wadah = $('daftarSoal');
+  wadah.innerHTML = '';
+
+  state.soal.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'soal';
+
+    let html = `<div><span class="no">${q.nomor || i + 1}.</span>${escapeHtml(q.pertanyaan || '')}`;
+    if (q.tipe) html += `<span class="tipe">${escapeHtml(q.tipe)}</span>`;
+    html += `</div>`;
+
+    if (q.gambar_image) {
+      html += `<img src="${q.gambar_image}" alt="gambar soal">`;
+    } else if (q.gambar_error) {
+      html += `<div class="err-img">Gambar gagal: ${escapeHtml(q.gambar_error)}</div>`;
+    }
+
+    if (q.tipe === 'pg' && q.opsi) {
+      ['A','B','C','D'].forEach(k => {
+        if (q.opsi[k]) html += `<div class="opsi"><b>${k}.</b> ${escapeHtml(q.opsi[k])}</div>`;
+      });
+    } else if (q.tipe === 'bs') {
+      html += `<div class="opsi">Benar / Salah</div>`;
+    }
+
+    html += `<div class="kunci"><span class="label">Kunci:</span> ${escapeHtml(q.jawaban || '-')}`;
+    if (q.pembahasan) html += `<br><span class="label">Pembahasan:</span> ${escapeHtml(q.pembahasan)}`;
+    html += `</div>`;
+
+    div.innerHTML = html;
+    wadah.appendChild(div);
+  });
+}
+
+async function generate() {
+  const btn = $('genBtn');
+  const topik = $('topik').value.trim();
+  if (!topik) { setStatus('⚠️ Isi topik/bab dulu.', 'err'); return; }
+  if (typeof puter === 'undefined') { setStatus('❌ Puter.js tidak termuat. Periksa koneksi internet.', 'err'); return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ AI sedang membuat soal...';
+  setStatus('Menghubungi DeepSeek via Puter…');
+  $('resultCard').classList.add('hide');
+
+  try {
+    await checkLogin();
+    const prompt = buildPrompt();
+    const model = $('model').value;
+
+    const response = await puter.ai.chat(prompt, { model });
+    const teks = response?.message?.content || String(response);
+
+    let data;
+    try {
+      data = parseAIJson(teks);
+    } catch (e) {
+      console.error('Raw AI:', teks);
+      throw new Error('AI mengembalikan format yang tidak bisa dibaca. Coba lagi atau ganti model.');
+    }
+
+    state.judul = data.judul || 'Latihan Soal Matematika SMP Kelas 9';
+    state.meta = {
+      mapel: 'Matematika',
+      kelas: 'IX (SMP)',
+      level: $('level').value,
+    };
+    state.soal = normalisasiSoal(data.soal || []);
+
+    if (state.soal.length === 0) throw new Error('AI tidak menghasilkan soal.');
+
+    setStatus('🖼️ Merender gambar...');
+    await renderGambar(state.soal);
+
+    $('judulHasil').textContent = state.judul;
+    tampilkanSoal();
+    $('resultCard').classList.remove('hide');
+
+    const jmlGambar = state.soal.filter(q => q.gambar_image).length;
+    setStatus(`✅ ${state.soal.length} soal berhasil dibuat (${jmlGambar} dengan gambar).`, 'ok');
+
+  } catch (e) {
+    console.error(e);
+    setStatus('❌ ' + (e.message || e), 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Generate Soal';
+  }
+}
+
+async function exportDocx() {
+  if (state.soal.length === 0) { setStatus('Belum ada soal untuk diekspor.', 'err'); return; }
+  if (typeof window.pywebview === 'undefined') {
+    setStatus('Ekspor hanya tersedia di aplikasi desktop (.exe).', 'err');
+    return;
+  }
+  try {
+    setStatus('Menyimpan ke Word...');
+    const payload = { judul: state.judul, meta: state.meta, soal: state.soal };
+    const res = await window.pywebview.api.export_docx(payload);
+    if (res.ok) {
+      setStatus('✅ Word disimpan: ' + res.path, 'ok');
+    } else if (res.error === 'Dibatalkan') {
+      setStatus('Ekspor dibatalkan.', 'info');
+    } else {
+      setStatus('❌ Gagal ekspor: ' + res.error, 'err');
+    }
+  } catch (e) {
+    setStatus('❌ ' + e.message, 'err');
+  }
+}
+
+window.addEventListener('pywebviewready', () => {
+  checkLogin();
+});
+</script>
+</body>
+</html>
