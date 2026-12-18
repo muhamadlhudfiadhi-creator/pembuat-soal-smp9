@@ -22,7 +22,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Build EXE with PyInstaller
-        run: pyinstaller --onefile --windowed --name "PembuatSoalSMP9" --add-data "index.html;." --collect-data matplotlib --collect-data docx --hidden-import matplotlib.backends.backend_agg app.py
+        run: pyinstaller --onefile --windowed --name "PembuatSoalSMP9" --add-data "index.html;." --collect-all matplotlib --collect-all docx --collect-all pythonnet --collect-all clr_loader --hidden-import clr --hidden-import webview --hidden-import webview.platforms.edgechromium --hidden-import webview.platforms.winforms --hidden-import matplotlib.backends.backend_agg app.py
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
